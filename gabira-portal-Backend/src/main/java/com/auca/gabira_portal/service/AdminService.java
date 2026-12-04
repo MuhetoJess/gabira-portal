@@ -97,6 +97,7 @@ public class AdminService {
         return toAdminSummaryDto(adminRepository.save(admin));
     }
 
+    @SuppressWarnings("null")
     @Transactional(readOnly = true)
     public AdminDashboardDto getDashboardAnalytics() {
         List<Donation> allDonations = donationRepository.findAll();
