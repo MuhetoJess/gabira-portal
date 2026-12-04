@@ -5,7 +5,7 @@ export default function ProtectedRoute({ expectedRole, children }) {
   const { session } = useAuth();
 
   if (!session || session.role !== expectedRole) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={expectedRole === "admin" ? "/admin-login" : "/login"} replace />;
   }
 
   return children;

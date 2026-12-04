@@ -1,49 +1,101 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { loadDonations, loadAllUsers, saveExtraDonation, formatRWF } from "../services/dataService";
+import {
+  createDonation,
+  deleteDonation,
+  fetchCharities,
+  fetchDonorDonations,
+  formatRWF,
+  updateDonation
+} from "../services/dataService";
 
 export default function DonorDashboard() {
   const { session } = useAuth();
   const [donations, setDonations] = useState([]);
   const [charities, setCharities] = useState([]);
-  const [form, setForm] = useState({ charityId: "", amount: "", frequency: "once", note: "" });
-  const [msg, setMsg] = useState("");
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState({ charityId: "", amount: "", frequency: "ONCE", note: "" });
+  const [msg, setMsg] = useState({ text: "", type: "" });
 
   const refreshDonations = async () => {
-    const all = await loadDonations();
-    const my = all.filter((d) => d.donorId === session.id).sort((a, b) => new Date(b.date) - new Date(a.date));
-    setDonations(my);
+    try {
+      const data = await fetchDonorDonations(session.id);
+      setDonations(data);
+    } catch (err) {
+      setMsg({ text: err.message || "Failed to load donations.", type: "error" });
+    }
   };
 
   useEffect(() => {
     refreshDonations();
-    loadAllUsers().then((data) => setCharities(data.charities));
+    fetchCharities()
+      .then((data) => setCharities(data))
+      .catch((err) => setMsg({ text: err.message || "Failed to load charities.", type: "error" }));
   }, [session.id]);
 
   const total = donations.reduce((sum, d) => sum + Number(d.amount), 0);
   const charitiesSupported = new Set(donations.map((d) => d.charityId)).size;
 
-  const handlePledge = (e) => {
-    e.preventDefault();
-    const selectedCharity = charities.find((c) => c.id === form.charityId);
-    const newDonation = {
-      id: "extra-" + Date.now(),
-      donorId: session.id,
-      donorName: session.name,
-      charityId: form.charityId,
-      charityName: selectedCharity ? selectedCharity.name : "Unknown",
-      amount: Number(form.amount),
-      date: new Date().toISOString().slice(0, 10),
-      status: "Pending",
-      note: form.note
-        ? form.note + (form.frequency === "monthly" ? " (monthly pledge)" : "")
-        : form.frequency === "monthly" ? "Monthly pledge" : ""
-    };
+  const resetForm = () => {
+    setEditingId(null);
+    setForm({ charityId: "", amount: "", frequency: "ONCE", note: "" });
+  };
 
-    saveExtraDonation(newDonation);
-    refreshDonations();
-    setMsg(`Thank you! Your pledge of ${formatRWF(form.amount)} has been recorded.`);
-    setForm({ charityId: "", amount: "", frequency: "once", note: "" });
+  const handlePledgeSubmit = async (e) => {
+    e.preventDefault();
+    setMsg({ text: "", type: "" });
+
+    try {
+      if (editingId) {
+        await updateDonation(editingId, {
+          charityId: form.charityId,
+          amount: Number(form.amount),
+          frequency: form.frequency,
+          note: form.note
+        });
+        setMsg({ text: "Pledge updated successfully.", type: "success" });
+      } else {
+        await createDonation({
+          donorId: session.id,
+          charityId: form.charityId,
+          amount: Number(form.amount),
+          frequency: form.frequency,
+          note: form.note
+        });
+        setMsg({
+          text: `Thank you! Your pledge of ${formatRWF(form.amount)} has been recorded.`,
+          type: "success"
+        });
+      }
+      resetForm();
+      await refreshDonations();
+    } catch (err) {
+      setMsg({ text: err.message || "Failed to save pledge.", type: "error" });
+    }
+  };
+
+  const handleEdit = (donation) => {
+    setEditingId(donation.id);
+    setForm({
+      charityId: donation.charityId,
+      amount: String(donation.amount),
+      frequency: donation.frequency || "ONCE",
+      note: donation.note || ""
+    });
+    setMsg({ text: "", type: "" });
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this pledge?")) return;
+    setMsg({ text: "", type: "" });
+    try {
+      await deleteDonation(id);
+      if (editingId === id) resetForm();
+      setMsg({ text: "Pledge deleted.", type: "success" });
+      await refreshDonations();
+    } catch (err) {
+      setMsg({ text: err.message || "Failed to delete pledge.", type: "error" });
+    }
   };
 
   return (
@@ -85,20 +137,31 @@ export default function DonorDashboard() {
                     <th>Amount</th>
                     <th>Status</th>
                     <th>Note</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="donorDonationsBody">
                   {donations.map((d) => (
                     <tr key={d.id}>
-                      <td>{d.date}</td>
+                      <td>{d.donationDate}</td>
                       <td>{d.charityName}</td>
                       <td>{formatRWF(d.amount)}</td>
                       <td>
-                        <span className={`badge ${d.status.toLowerCase() === "completed" ? "completed" : "pending"}`}>
+                        <span className={`badge ${d.status?.toLowerCase() === "completed" ? "completed" : "pending"}`}>
                           {d.status}
                         </span>
                       </td>
                       <td>{d.note || "—"}</td>
+                      <td style={{ display: "flex", gap: "0.4rem" }}>
+                        {d.status?.toUpperCase() === "PENDING" && (
+                          <button type="button" className="cause-tab" onClick={() => handleEdit(d)}>
+                            Edit
+                          </button>
+                        )}
+                        <button type="button" className="cause-tab" onClick={() => handleDelete(d.id)}>
+                          Delete
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -108,8 +171,8 @@ export default function DonorDashboard() {
         </div>
 
         <div>
-          <h2 className="section-title">Make a New Pledge</h2>
-          <form className="app-form" onSubmit={handlePledge}>
+          <h2 className="section-title">{editingId ? "Edit Pledge" : "Make a New Pledge"}</h2>
+          <form className="app-form" onSubmit={handlePledgeSubmit}>
             <div className="form-row">
               <label>Charity</label>
               <select
@@ -144,8 +207,8 @@ export default function DonorDashboard() {
                   <input
                     type="radio"
                     name="frequency"
-                    value="once"
-                    checked={form.frequency === "once"}
+                    value="ONCE"
+                    checked={form.frequency === "ONCE"}
                     onChange={(e) => setForm({ ...form, frequency: e.target.value })}
                   /> One-time
                 </label>
@@ -153,8 +216,8 @@ export default function DonorDashboard() {
                   <input
                     type="radio"
                     name="frequency"
-                    value="monthly"
-                    checked={form.frequency === "monthly"}
+                    value="MONTHLY"
+                    checked={form.frequency === "MONTHLY"}
                     onChange={(e) => setForm({ ...form, frequency: e.target.value })}
                   /> Monthly
                 </label>
@@ -172,8 +235,17 @@ export default function DonorDashboard() {
               />
             </div>
 
-            <button type="submit" className="submit-btn">Submit Pledge</button>
-            {msg && <div className="form-msg show success">{msg}</div>}
+            <div style={{ display: "flex", gap: "0.75rem" }}>
+              <button type="submit" className="submit-btn">
+                {editingId ? "Save Changes" : "Submit Pledge"}
+              </button>
+              {editingId && (
+                <button type="button" className="cause-tab" onClick={resetForm}>
+                  Cancel
+                </button>
+              )}
+            </div>
+            {msg.text && <div className={`form-msg show ${msg.type}`}>{msg.text}</div>}
           </form>
         </div>
       </div>

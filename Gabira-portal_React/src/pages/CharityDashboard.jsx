@@ -1,23 +1,39 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { loadDonations, formatRWF } from "../services/dataService";
+import { fetchCharityDonations, formatRWF, updateDonationStatus } from "../services/dataService";
 
 export default function CharityDashboard() {
   const { session } = useAuth();
   const [donations, setDonations] = useState([]);
+  const [msg, setMsg] = useState({ text: "", type: "" });
+
+  const refreshDonations = async () => {
+    try {
+      const data = await fetchCharityDonations(session.id);
+      setDonations(data);
+    } catch (err) {
+      setMsg({ text: err.message || "Failed to load received donations.", type: "error" });
+    }
+  };
 
   useEffect(() => {
-    loadDonations().then((all) => {
-      const received = all
-        .filter((d) => d.charityId === session.id)
-        .sort((a, b) => new Date(b.date) - new Date(a.date));
-      setDonations(received);
-    });
+    refreshDonations();
   }, [session.id]);
+
+  const handleMarkCompleted = async (id) => {
+    setMsg({ text: "", type: "" });
+    try {
+      await updateDonationStatus(id, "COMPLETED");
+      setMsg({ text: "Donation marked as COMPLETED.", type: "success" });
+      await refreshDonations();
+    } catch (err) {
+      setMsg({ text: err.message || "Failed to update status.", type: "error" });
+    }
+  };
 
   const total = donations.reduce((sum, d) => sum + Number(d.amount), 0);
   const donorCount = new Set(donations.map((d) => d.donorId)).size;
-  const pendingCount = donations.filter((d) => d.status.toLowerCase() === "pending").length;
+  const pendingCount = donations.filter((d) => d.status?.toLowerCase() === "pending").length;
 
   const byDonor = {};
   donations.forEach((d) => {
@@ -35,6 +51,12 @@ export default function CharityDashboard() {
           <p>Here's a summary of donations received through Gabira.</p>
         </div>
       </div>
+
+      {msg.text && (
+        <div className={`form-msg show ${msg.type}`} style={{ marginBottom: "1.2rem" }}>
+          {msg.text}
+        </div>
+      )}
 
       <section className="stats-grid" aria-label="Charity summary">
         <div className="stat-card">
@@ -66,20 +88,34 @@ export default function CharityDashboard() {
                     <th>Amount</th>
                     <th>Status</th>
                     <th>Note</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody id="charityDonationsBody">
                   {donations.map((d) => (
                     <tr key={d.id}>
-                      <td>{d.date}</td>
+                      <td>{d.donationDate}</td>
                       <td>{d.donorName}</td>
                       <td>{formatRWF(d.amount)}</td>
                       <td>
-                        <span className={`badge ${d.status.toLowerCase() === "completed" ? "completed" : "pending"}`}>
+                        <span className={`badge ${d.status?.toLowerCase() === "completed" ? "completed" : "pending"}`}>
                           {d.status}
                         </span>
                       </td>
                       <td>{d.note || "—"}</td>
+                      <td>
+                        {d.status?.toUpperCase() === "PENDING" ? (
+                          <button
+                            type="button"
+                            className="cause-tab"
+                            onClick={() => handleMarkCompleted(d.id)}
+                          >
+                            Mark Completed
+                          </button>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,13 +1,28 @@
 import { useState } from "react";
+import { submitContactMessage } from "../services/dataService";
 
 export default function Contact() {
   const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
-  const [submitted, setSubmitted] = useState(false);
+  const [msg, setMsg] = useState({ text: "", type: "" });
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
-    setFormData({ name: "", email: "", subject: "", message: "" });
+    setLoading(true);
+    setMsg({ text: "", type: "" });
+
+    try {
+      await submitContactMessage(formData);
+      setMsg({
+        text: "Thanks! Your message has been sent — we'll be in touch soon.",
+        type: "success"
+      });
+      setFormData({ name: "", email: "", subject: "", message: "" });
+    } catch (err) {
+      setMsg({ text: err.message || "Failed to send message.", type: "error" });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -86,12 +101,10 @@ export default function Contact() {
             <span className="hint">{formData.message.length} / 800 characters</span>
           </div>
 
-          <button type="submit" className="submit-btn">Send Message</button>
-          {submitted && (
-            <div className="form-msg show success">
-              Thanks! Your message has been sent &mdash; we'll be in touch soon.
-            </div>
-          )}
+          <button type="submit" className="submit-btn" disabled={loading}>
+            {loading ? "Sending..." : "Send Message"}
+          </button>
+          {msg.text && <div className={`form-msg show ${msg.type}`}>{msg.text}</div>}
         </form>
       </div>
     </main>

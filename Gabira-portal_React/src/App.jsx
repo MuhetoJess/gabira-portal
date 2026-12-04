@@ -8,8 +8,10 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import AdminLogin from "./pages/AdminLogin";
 import DonorDashboard from "./pages/DonorDashboard";
 import CharityDashboard from "./pages/CharityDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 
 export default function App() {
   return (
@@ -22,6 +24,7 @@ export default function App() {
             <Route path="contact" element={<Contact />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
+            <Route path="admin-login" element={<AdminLogin />} />
             <Route
               path="donor-dashboard"
               element={
@@ -35,6 +38,14 @@ export default function App() {
               element={
                 <ProtectedRoute expectedRole="charity">
                   <CharityDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="admin-dashboard"
+              element={
+                <ProtectedRoute expectedRole="admin">
+                  <AdminDashboard />
                 </ProtectedRoute>
               }
             />

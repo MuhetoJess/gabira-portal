@@ -11,7 +11,12 @@ export default function Header() {
     navigate("/");
   };
 
-  const dashboardPath = session?.role === "charity" ? "/charity-dashboard" : "/donor-dashboard";
+  const dashboardPath =
+    session?.role === "admin"
+      ? "/admin-dashboard"
+      : session?.role === "charity"
+      ? "/charity-dashboard"
+      : "/donor-dashboard";
 
   return (
     <header className="site-header">
@@ -36,6 +41,7 @@ export default function Header() {
               <>
                 <li><NavLink to="/login">Login</NavLink></li>
                 <li><NavLink to="/register" className="nav-cta">Register</NavLink></li>
+                <li><NavLink to="/admin-login">Admin</NavLink></li>
               </>
             )}
           </ul>

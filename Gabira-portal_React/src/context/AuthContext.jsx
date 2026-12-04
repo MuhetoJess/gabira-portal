@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, useEffect } from "react";
-import { loadAllUsers, saveExtraUser } from "../services/dataService";
+import { createContext, useContext, useState } from "react";
+import { loginUser, registerUser } from "../services/dataService";
 
 const AuthContext = createContext(null);
 const CGP_SESSION_KEY = "cgp_session";
@@ -14,40 +14,34 @@ export function AuthProvider({ children }) {
     }
   });
 
-  const login = async (role, email, password) => {
-    const all = await loadAllUsers();
-    const list = role === "charity" ? all.charities : all.donors;
-    const user = list.find(
-      (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
-    );
-
-    if (!user) throw new Error("Incorrect email or password. Please try again.");
-
-    const newSession = { role, id: user.id, name: user.name, email: user.email };
+  const persistSession = (user) => {
+    const newSession = {
+      role: user.role,
+      id: user.id,
+      name: user.name,
+      email: user.email
+    };
     sessionStorage.setItem(CGP_SESSION_KEY, JSON.stringify(newSession));
     setSession(newSession);
     return newSession;
   };
 
+  const login = async (role, email, password) => {
+    const user = await loginUser({ role, email, password });
+    return persistSession(user);
+  };
+
   const register = async (role, formData) => {
-    const all = await loadAllUsers();
-    const list = role === "charity" ? all.charities : all.donors;
-    const exists = list.some((u) => u.email.toLowerCase() === formData.email.toLowerCase());
-    if (exists) throw new Error("An account with that email already exists.");
-
-    const newId = (role === "charity" ? "c-" : "d-") + Date.now();
-    const newUser = {
-      id: newId,
-      ...formData,
-      joined: new Date().toISOString().slice(0, 10)
-    };
-
-    saveExtraUser(role, newUser);
-
-    const newSession = { role, id: newUser.id, name: newUser.name, email: newUser.email };
-    sessionStorage.setItem(CGP_SESSION_KEY, JSON.stringify(newSession));
-    setSession(newSession);
-    return newSession;
+    const user = await registerUser({
+      role,
+      name: formData.name,
+      email: formData.email,
+      password: formData.password,
+      phone: formData.phone,
+      regNumber: formData.regNumber,
+      category: formData.category
+    });
+    return persistSession(user);
   };
 
   const logout = () => {

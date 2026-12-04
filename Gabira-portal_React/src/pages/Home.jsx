@@ -1,19 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { loadDonations, loadAllUsers, formatRWF } from "../services/dataService";
+import { fetchPlatformStats, formatRWF } from "../services/dataService";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("all");
   const [stats, setStats] = useState({ total: 0, donors: 0, charities: 0 });
 
   useEffect(() => {
-    Promise.all([loadDonations(), loadAllUsers()])
-      .then(([donations, users]) => {
-        const total = donations.reduce((sum, d) => sum + Number(d.amount), 0);
+    fetchPlatformStats()
+      .then((data) => {
         setStats({
-          total,
-          donors: users.donors.length,
-          charities: users.charities.length
+          total: Number(data?.totalAmount || 0),
+          donors: Number(data?.donorCount || 0),
+          charities: Number(data?.charityCount || 0)
         });
       })
       .catch((err) => console.error(err));

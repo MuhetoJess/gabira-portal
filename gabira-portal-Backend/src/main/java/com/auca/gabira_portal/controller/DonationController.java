@@ -1,6 +1,7 @@
 package com.auca.gabira_portal.controller;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.auca.gabira_portal.dto.DonationRequest;
 import com.auca.gabira_portal.dto.DonationResponse;
 import com.auca.gabira_portal.dto.DonationUpdateRequest;
+import com.auca.gabira_portal.exception.BadRequestException;
 import com.auca.gabira_portal.model.DonationStatus;
 import com.auca.gabira_portal.service.DonationService;
 
@@ -67,8 +69,17 @@ public class DonationController {
     @PatchMapping("/{id}/status")
     public ResponseEntity<DonationResponse> updateDonationStatus(
             @PathVariable UUID id,
-            @RequestParam(required = false) DonationStatus status) {
-        return ResponseEntity.ok(donationService.updateDonationStatus(id, status));
+            @RequestParam(required = false) DonationStatus status,
+            @RequestBody(required = false) Map<String, String> body) {
+        DonationStatus resolvedStatus = status;
+        if (resolvedStatus == null && body != null && body.get("status") != null) {
+            try {
+                resolvedStatus = DonationStatus.valueOf(body.get("status").trim().toUpperCase());
+            } catch (IllegalArgumentException ex) {
+                throw new BadRequestException("Invalid status: " + body.get("status"));
+            }
+        }
+        return ResponseEntity.ok(donationService.updateDonationStatus(id, resolvedStatus));
     }
 
     @DeleteMapping("/{id}")
