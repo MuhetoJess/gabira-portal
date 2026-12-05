@@ -31,7 +31,7 @@ export default function Home() {
     <main>
       <section className="hero-grid" aria-label="Featured causes">
         <Link
-          to="/register"
+          to="/causes/rwanda-flood-relief"
           className="hero-tile hero-tile--featured hero-tile--flood"
           style={{ backgroundImage: "url('/images/rwanda_flood_relief.jpg')" }}
         >
@@ -40,7 +40,7 @@ export default function Home() {
         </Link>
         <div className="hero-grid__side">
           <Link
-            to="/register"
+            to="/causes/hope-for-children-school-meals"
             className="hero-tile hero-tile--child"
             style={{ backgroundImage: "url('/images/Rwandan_children.png')" }}
           >
@@ -48,7 +48,7 @@ export default function Home() {
             <span className="tile-title">Hope for Children Rwanda &mdash; School Meals</span>
           </Link>
           <Link
-            to="/register"
+            to="/causes/clean-water-borehole-wells"
             className="hero-tile hero-tile--water"
             style={{ backgroundImage: "url('/images/Rwanda_clean_water.jpg')" }}
           >
@@ -56,7 +56,7 @@ export default function Home() {
             <span className="tile-title">Clean Water Initiative &mdash; Borehole Wells</span>
           </Link>
           <Link
-            to="/register"
+            to="/causes/girls-in-stem-scholarship"
             className="hero-tile hero-tile--edu"
             style={{ backgroundImage: "url('/images/Rwanda_girls_in_STEM.jpg')" }}
           >
@@ -64,7 +64,7 @@ export default function Home() {
             <span className="tile-title">Girls in STEM Scholarship Fund</span>
           </Link>
           <Link
-            to="/register"
+            to="/causes/community-health-outreach"
             className="hero-tile hero-tile--health"
             style={{ backgroundImage: "url('/images/Rwanda_community.jpg')" }}
           >
@@ -116,18 +116,24 @@ export default function Home() {
       <section aria-labelledby="programs-heading">
         <h2 className="section-title" id="programs-heading">Ways You Can Give</h2>
         <div className="programs">
-          <article>
-            <h3>One-Time Donation</h3>
-            <p>Support a cause you care about with a single pledge. Every gift is tracked in your donor dashboard.</p>
-          </article>
-          <article>
-            <h3>Monthly Giving</h3>
-            <p>Set up a recurring pledge and provide charities with the steady support they need to plan ahead.</p>
-          </article>
-          <article>
-            <h3>Special Requests</h3>
-            <p>Want your donation directed to a specific project? Leave a note with your pledge.</p>
-          </article>
+          <Link to="/register" className="program-card-link">
+            <article>
+              <h3>One-Time Donation</h3>
+              <p>Support a cause you care about with a single pledge. Every gift is tracked in your donor dashboard.</p>
+            </article>
+          </Link>
+          <Link to="/register" className="program-card-link">
+            <article>
+              <h3>Monthly Giving</h3>
+              <p>Set up a recurring pledge and provide charities with the steady support they need to plan ahead.</p>
+            </article>
+          </Link>
+          <Link to="/register" className="program-card-link">
+            <article>
+              <h3>Special Requests</h3>
+              <p>Want your donation directed to a specific project? Leave a note with your pledge.</p>
+            </article>
+          </Link>
         </div>
       </section>
     </main>

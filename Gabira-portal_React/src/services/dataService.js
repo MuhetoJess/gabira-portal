@@ -1,139 +1,137 @@
+import axios from "axios";
+
 const API_BASE_URL = "http://localhost:8081/api";
+const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    "Content-Type": "application/json"
+  }
+});
 
 export function formatRWF(amount) {
   return "RWF " + Number(amount || 0).toLocaleString();
 }
 
-async function apiFetch(path, options = {}) {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {})
-    },
-    ...options
-  });
+async function apiRequest(path, config = {}) {
+  try {
+    const response = await apiClient.request({ url: path, ...config });
+    return response.status === 204 ? null : response.data;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      const data = error.response && error.response.data;
+      const message =
+        (data && typeof data === "object" && data.message) ||
+        (typeof data === "string" && data) ||
+        (error.response
+          ? `Request failed with status ${error.response.status}`
+          : error.message);
+      throw new Error(message);
+    }
 
-  if (res.status === 204) {
-    return null;
+    throw error;
   }
-
-  const contentType = res.headers.get("content-type") || "";
-  const data = contentType.includes("application/json")
-    ? await res.json().catch(() => null)
-    : await res.text().catch(() => "");
-
-  if (!res.ok) {
-    const message =
-      (data && typeof data === "object" && data.message) ||
-      (typeof data === "string" && data) ||
-      `Request failed with status ${res.status}`;
-    throw new Error(message);
-  }
-
-  return data;
 }
 
 // ----------------- AUTH -----------------
 export function loginUser({ role, email, password }) {
-  return apiFetch("/auth/login", {
+  return apiRequest("/auth/login", {
     method: "POST",
-    body: JSON.stringify({ role, email, password })
+    data: { role, email, password }
   });
 }
 
 export function registerUser(payload) {
-  return apiFetch("/auth/register", {
+  return apiRequest("/auth/register", {
     method: "POST",
-    body: JSON.stringify(payload)
+    data: payload
   });
 }
 
 // ----------------- CHARITIES & STATS -----------------
 export function fetchCharities() {
-  return apiFetch("/charities");
+  return apiRequest("/charities");
 }
 
 export function fetchPlatformStats() {
-  return apiFetch("/stats");
+  return apiRequest("/stats");
 }
 
 // ----------------- DONATIONS -----------------
 export function fetchAllDonations() {
-  return apiFetch("/donations");
+  return apiRequest("/donations");
 }
 
 export function fetchDonorDonations(donorId) {
-  return apiFetch(`/donations/donor/${donorId}`);
+  return apiRequest(`/donations/donor/${donorId}`);
 }
 
 export function fetchCharityDonations(charityId) {
-  return apiFetch(`/donations/charity/${charityId}`);
+  return apiRequest(`/donations/charity/${charityId}`);
 }
 
 export function createDonation(payload) {
-  return apiFetch("/donations", {
+  return apiRequest("/donations", {
     method: "POST",
-    body: JSON.stringify(payload)
+    data: payload
   });
 }
 
 export function updateDonation(id, payload) {
-  return apiFetch(`/donations/${id}`, {
+  return apiRequest(`/donations/${id}`, {
     method: "PUT",
-    body: JSON.stringify(payload)
+    data: payload
   });
 }
 
 export function updateDonationStatus(id, status) {
-  return apiFetch(`/donations/${id}/status`, {
+  return apiRequest(`/donations/${id}/status`, {
     method: "PATCH",
-    body: JSON.stringify({ status })
+    data: { status }
   });
 }
 
 export function deleteDonation(id) {
-  return apiFetch(`/donations/${id}`, {
+  return apiRequest(`/donations/${id}`, {
     method: "DELETE"
   });
 }
 
 // ----------------- CONTACT -----------------
 export function submitContactMessage(payload) {
-  return apiFetch("/contact", {
+  return apiRequest("/contact", {
     method: "POST",
-    body: JSON.stringify(payload)
+    data: payload
   });
 }
 
 export function fetchContactMessages() {
-  return apiFetch("/contact");
+  return apiRequest("/contact");
 }
 
 // ----------------- ADMIN -----------------
 export function fetchAdminUsers() {
-  return apiFetch("/admin/users");
+  return apiRequest("/admin/users");
 }
 
 export function createAdminUser(payload) {
-  return apiFetch("/admin/admins", {
+  return apiRequest("/admin/admins", {
     method: "POST",
-    body: JSON.stringify(payload)
+    data: payload
   });
 }
 
 export function fetchAdminDashboard() {
-  return apiFetch("/admin/dashboard");
+  return apiRequest("/admin/dashboard");
 }
 
 export function fetchAdminReport(params = {}) {
-  const query = new URLSearchParams();
-  if (params.startDate) query.set("startDate", params.startDate);
-  if (params.endDate) query.set("endDate", params.endDate);
-  if (params.status) query.set("status", params.status);
-  if (params.category) query.set("category", params.category);
+  const queryParams = {};
+  if (params.startDate) queryParams.startDate = params.startDate;
+  if (params.endDate) queryParams.endDate = params.endDate;
+  if (params.status) queryParams.status = params.status;
+  if (params.category) queryParams.category = params.category;
 
-  const qs = query.toString();
-  return apiFetch(`/admin/reports${qs ? `?${qs}` : ""}`);
+  return apiRequest("/admin/reports", { params: queryParams });
 }
 
 export function getAdminExportUrl(resource) {
@@ -141,11 +139,10 @@ export function getAdminExportUrl(resource) {
 }
 
 export async function downloadAdminCsv(resource) {
-  const res = await fetch(getAdminExportUrl(resource));
-  if (!res.ok) {
-    throw new Error(`Failed to export ${resource} CSV.`);
-  }
-  const blob = await res.blob();
+  const response = await apiClient.get(`/admin/export/${encodeURIComponent(resource)}`, {
+    responseType: "blob"
+  });
+  const blob = response.data;
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
