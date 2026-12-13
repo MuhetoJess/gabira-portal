@@ -33,12 +33,14 @@ Gabira Portal is a full-stack web application designed to connect donors with ve
 ## Architecture & Technologies
 
 ### Frontend
+
 - **Framework**: React 19 (via Vite)
 - **Routing**: React Router (`react-router-dom` v7)
 - **HTTP Client**: Axios
 - **Styling**: Vanilla CSS (Custom design system with responsive layouts & cards)
 
 ### Backend
+
 - **Framework**: Java 21 & Spring Boot 3.x / 4.x (`spring-boot-starter-webmvc`)
 - **Data Access**: Spring Data JPA (`spring-boot-starter-data-jpa`, Hibernate ORM)
 - **Database**: PostgreSQL
@@ -93,10 +95,13 @@ Before starting, ensure you have the following installed on your environment:
 
 1. **Start PostgreSQL Server**: Make sure your local PostgreSQL service is running on default port `5432`.
 2. **Create Database**:
+
    ```sql
    CREATE DATABASE "gabira-portal-db";
    ```
+
 3. **Verify Settings**: Check `gabira-portal-Backend/src/main/resources/application.properties` matches your PostgreSQL credentials:
+
    ```properties
    spring.application.name=gabira-portal
    spring.datasource.url=jdbc:postgresql://localhost:5432/gabira-portal-db
@@ -106,24 +111,31 @@ Before starting, ensure you have the following installed on your environment:
    spring.jpa.show-sql=true
    server.port=8081
    ```
+
 ---
 
 ## Running the Backend Application
 
 1. Open a terminal and navigate to the backend folder:
+
    ```bash
    cd gabira-portal-Backend
    ```
+
 2. Build and run the Spring Boot application using Maven:
    - **Windows (PowerShell/CMD)**:
+
      ```powershell
      .\mvnw.cmd spring-boot:run
      ```
+
    - **Linux / macOS**:
+
      ```bash
      ./mvnw spring-boot:run
      ```
-3. The server will start at `http://localhost:8081`. 
+
+3. The server will start at `http://localhost:8081`.
    > Note: On initial launch, `DataSeeder` automatically populates default sample records (donors, charities, admins, and initial donations).
 
 ---
@@ -131,17 +143,23 @@ Before starting, ensure you have the following installed on your environment:
 ## Running the Frontend Application
 
 1. Open a new terminal and navigate to the frontend folder:
+
    ```bash
    cd Gabira-portal_React
    ```
+
 2. Install node dependencies:
+
    ```bash
    npm install
    ```
+
 3. Start the Vite development server:
+
    ```bash
    npm run dev
    ```
+
 4. Access the application in your browser at `http://localhost:5173` (or the URL printed in the terminal).
 
 ---
