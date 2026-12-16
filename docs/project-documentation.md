@@ -1,5 +1,10 @@
 # Gabira Giving Portal — Project Documentation
 
+Author: Muheto Rutayisire Jess
+Student ID: 26481
+Course: Web Technology ana the Internet
+Date: December 16th, 2026
+
 ## 1. Project overview
 
 Gabira Giving Portal is a full-stack web application that connects donors with local charities and community causes in Rwanda. It is intended for three user groups:
