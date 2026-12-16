@@ -1,5 +1,11 @@
 # Gabira Portal — Web Technology Final Project
 
+Author: Muheto Rutayisire Jess
+Student ID: 26481
+Course: Web Technology and the Internet
+Date: December 16th, 2026
+GitHub repo link : [MuhetoJess/gabira-portal](https://github.com/MuhetoJess/gabira-portal)
+
 Gabira Portal is a full-stack web application designed to connect donors with verified local charities across Rwanda. Donors can explore featured humanitarian causes, make one-time or monthly pledges, and track their giving history. Charities and administrators can monitor incoming donations, manage user accounts, view live platform statistics, and export detailed reporting.
 
 ---
