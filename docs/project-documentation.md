@@ -81,8 +81,14 @@ These captures show the application's interface and representative data. Amounts
 
 **Figure 12. Filtered report.** Administrators can select a date range and optionally filter by status or category, review donation totals and statuses, and use the print option.
 
+### Database persistence
+
+![PostgreSQL donor records displayed in pgAdmin with sensitive cells redacted](screenshots/13-postgresql-donor-records-redacted.png)
+
+**Figure 13. PostgreSQL donor records.** A pgAdmin query result shows two donor records stored in the `public.donors` table. Password and phone-number values are redacted in this documentation copy.
+
 ## 4. Demonstration and evidence notes
 
 For a live demonstration, start PostgreSQL, the Spring Boot backend, and the React frontend using the setup steps in the [README](../README.md). Sign in with an appropriate demo account, then demonstrate the relevant workflow in the running application.
 
-These screenshots are visual documentation of the interface and displayed sample records. They do not, on their own, prove that a particular form submission reached the REST API or was persisted in the database. Demonstrate and verify those operations in the running application as part of the individual assessment.
+The pgAdmin screenshot provides a database snapshot of donor records. Screenshots alone do not prove that a particular form submission reached the REST API and was persisted in the database; demonstrate and verify those operations in the running application as part of the individual assessment.
