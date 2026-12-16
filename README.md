@@ -18,6 +18,7 @@ Gabira Portal is a full-stack web application designed to connect donors with ve
   - [Running the Backend Application](#running-the-backend-application)
   - [Running the Frontend Application](#running-the-frontend-application)
   - [Features \& CRUD Operations](#features--crud-operations)
+  - [Project Documentation and Screenshots](#project-documentation-and-screenshots)
   - [License \& Credits](#license--credits)
 
 ---
@@ -183,6 +184,10 @@ The portal implements full **CRUD** (Create, Read, Update, Delete) functionality
   - Cancel or remove donation pledges (`DELETE /api/donations/{id}`)
 
 ---
+
+## Project Documentation and Screenshots
+
+The [project documentation](docs/project-documentation.md) describes the portal's user workflows and includes screenshots of its main interfaces and dashboards.
 
 ## License & Credits
 
