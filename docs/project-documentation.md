@@ -86,9 +86,3 @@ These captures show the application's interface and representative data. Amounts
 ![PostgreSQL donor records displayed in pgAdmin with sensitive cells redacted](screenshots/13-postgresql-donor-records-redacted.png)
 
 **Figure 13. PostgreSQL donor records.** A pgAdmin query result shows two donor records stored in the `public.donors` table. Password and phone-number values are redacted in this documentation copy.
-
-## 4. Demonstration and evidence notes
-
-For a live demonstration, start PostgreSQL, the Spring Boot backend, and the React frontend using the setup steps in the [README](../README.md). Sign in with an appropriate demo account, then demonstrate the relevant workflow in the running application.
-
-The pgAdmin screenshot provides a database snapshot of donor records. Screenshots alone do not prove that a particular form submission reached the REST API and was persisted in the database; demonstrate and verify those operations in the running application as part of the individual assessment.
